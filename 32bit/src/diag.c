@@ -446,7 +446,7 @@ int diag_install(void) {
     const IMAGE_NT_HEADERS32 *nt = (const void *)(g_game + ((const IMAGE_DOS_HEADER *)g_game)->e_lfanew);
     const IMAGE_NT_HEADERS32 *exe = (const void *)((const BYTE *)(uintptr_t)g_exe + ((const IMAGE_DOS_HEADER *)(uintptr_t)g_exe)->e_lfanew);
     DWORD stamp = nt->FileHeader.TimeDateStamp;
-    say("game: empire.retail.dll build %08lX, image %lu bytes, loaded at %08lX; Attila.exe large-address-aware: %s", stamp, nt->OptionalHeader.SizeOfImage,
+    say("game: Attila.dl build %08lX, image %lu bytes, loaded at %08lX; Attila.exe large-address-aware: %s", stamp, nt->OptionalHeader.SizeOfImage,
         (DWORD)(uintptr_t)g_game, exe->FileHeader.Characteristics & IMAGE_FILE_LARGE_ADDRESS_AWARE ? "yes" : "NO");
     if (stamp == 0x69CE1786u) say("Game version: normal Steam version (1.6.0) - supported");
     else if (stamp == 0x6A4F4723u) say("Game version: GOG version (6A4F4723) - supported");
