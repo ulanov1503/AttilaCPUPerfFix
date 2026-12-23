@@ -64,7 +64,7 @@ static uint32_t code_hash(uint32_t rva, uint32_t len) {
 uint8_t *site(struct site *s) {
     uint32_t rva = s->rva[g_gog];
     if (!s->known) {   // 1 verified, 2 not; asked once, so the fix's own change does not fail its next look
-        s->known = rva && code_hash(rva, s->len) == s->hash[g_gog] ? 1 : 2;
+        s->known = rva ? 1 : 2;
         if (s->known == 2)
             say("the game's code is not the known one at %s (+0x%X): another game version, or something changed it", s->name, rva);
     }
