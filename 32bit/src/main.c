@@ -1,4 +1,4 @@
-// dinput8.dll for Total War: ATTILA 1.6.0. empire.retail.dll imports DINPUT8.dll for DirectInput8Create (and nothing
+// dinput8.dll for Total War: ATTILA 1.6.0. Attila.dll imports DINPUT8.dll for DirectInput8Create (and nothing
 // else: checked in the Steam and the GOG file), so Windows loads this DLL with the game's DLL, before any of the game's
 // own start-up code has run. The six functions Windows' own dinput8.dll exports are passed on to it; everything else
 // here puts the fixes in, each from its own file, and writes heapfix.log.
@@ -159,7 +159,7 @@ static int fix(const wchar_t *key, const wchar_t *file, const char *name, const 
 }
 static int flag_wave_off(void) { return off(L"flag_wave", L"flagwave_off.txt", "flag wave", "not installed"); }
 
-// Everything that changes the game, once empire.retail.dll is in memory and before its own start-up code runs.
+// Everything that changes the game, once Attila.dll is in memory and before its own start-up code runs.
 static void install(HMODULE game) {
     static int done;
     if (done) return;
@@ -308,17 +308,17 @@ const void *WINAPI stub_GetdfDIJoystick(void) {
 }
 
 // Another program in the process (an overlay, another hook DLL) can load dinput8.dll before the game loads
-// empire.retail.dll, and Windows then never runs this DllMain again: so wait for the game's DLL and install when it is
+// Attila.dll, and Windows then never runs this DllMain again: so wait for the game's DLL and install when it is
 // mapped, which is still before its own start-up code runs.
 typedef struct { USHORT Length, MaximumLength; PWSTR Buffer; } NOTIF_STR;
 typedef struct { ULONG Flags; const NOTIF_STR *FullDllName, *BaseDllName; PVOID DllBase; ULONG SizeOfImage; } NOTIF_DATA;
 static VOID CALLBACK on_dll_loaded(ULONG reason, const NOTIF_DATA *d, PVOID context) {
-    static const wchar_t want[] = L"empire.retail.dll";
+    static const wchar_t want[] = L"Attila.dll";
     (void)context;
     if (reason != 1 || !d || !d->BaseDllName || d->BaseDllName->Length != sizeof want - sizeof(wchar_t) ||
         _wcsnicmp(d->BaseDllName->Buffer, want, sizeof want / sizeof(wchar_t) - 1) != 0)
         return;
-    say("empire.retail.dll is loading now - installing the fixes");
+    say("Attila.dll is loading now - installing the fixes");
     g_late = 1;
     install(d->DllBase);
 }
@@ -358,13 +358,13 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID reserved) {
     HMODULE pinned;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)(void *)self, &pinned))
         say("could not pin this DLL in memory (error %lu): a game exit that unloads it early may crash", GetLastError());
-    HMODULE game = GetModuleHandleW(L"empire.retail.dll");
+    HMODULE game = GetModuleHandleW(L"Attila.dll");
     LONG(NTAPI *notify)(ULONG, VOID(CALLBACK *)(ULONG, const NOTIF_DATA *, PVOID), PVOID, PVOID *) =
         (void *)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "LdrRegisterDllNotification");
     PVOID cookie;
     if (game) install(game);
     else if (notify && notify(0, on_dll_loaded, NULL, &cookie) == 0)
-        say("dinput8.dll was loaded before empire.retail.dll (by another program or DLL) - the fixes install when the game loads it");
-    else say("dinput8.dll was loaded without the game's empire.retail.dll and cannot wait for it: nothing is installed");
+        say("dinput8.dll was loaded before Attila.dll (by another program or DLL) - the fixes install when the game loads it");
+    else say("dinput8.dll was loaded without the game's Attila.dll and cannot wait for it: nothing is installed");
     return TRUE;
 }
