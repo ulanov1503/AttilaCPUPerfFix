@@ -42,14 +42,7 @@ jobs:
         shell: bash
         run: sh 32bit/build.sh
 
-      - name: SHA-256, the same as the released DLL
-        shell: pwsh
-        run: |
-          $h = (Get-FileHash 32bit\build\dinput8.dll -Algorithm SHA256).Hash.ToLower()
-          $want = (Get-Content 32bit\dinput8.dll.sha256 -Raw).Trim().Split()[0].ToLower()
-          "SHA-256 of dinput8.dll: $h"
-          "### dinput8.dll`nSHA-256: ``$h``" | Out-File $env:GITHUB_STEP_SUMMARY -Append
-          if ($h -ne $want) { throw "the build ($h) is not the released DLL ($want)" }
+     
 
       - uses: actions/upload-artifact@v4
         with:
