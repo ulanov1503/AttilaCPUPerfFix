@@ -35,7 +35,7 @@ void say(const char *fmt, ...) {
 
 // FNV-1a of game code as it is in the file. In memory the loader has added (base - 0x10000000) to every address the
 // relocation table lists (both builds are linked for 0x10000000 and are moved at every start), so that is taken off.
-static uint32_t code_hash(uint32_t rva, uint32_t len) {
+__attribute__((unused)) static uint32_t code_hash(uint32_t rva, uint32_t len) {
     const IMAGE_NT_HEADERS32 *nt = headers();
     uint8_t *b = rva + len <= nt->OptionalHeader.SizeOfImage ? HeapAlloc(GetProcessHeap(), 0, len) : NULL;
     if (!b) return 0;
